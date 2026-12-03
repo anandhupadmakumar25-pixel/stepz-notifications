@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { getFirestore } = require('firebase-admin/firestore');
 const fs = require('fs');
 const path = require('path');
 
@@ -152,7 +153,7 @@ module.exports = async (req, res) => {
       targetTokens = tokens;
     } else if (targetUid) {
       // Query Firestore for this specific user's token
-      const userDoc = await admin.firestore().collection('users').doc(targetUid).get();
+      const userDoc = await getFirestore('default').collection('users').doc(targetUid).get();
       if (userDoc.exists && userDoc.data().fcmToken) {
         targetTokens.push(userDoc.data().fcmToken);
       } else {
@@ -160,7 +161,7 @@ module.exports = async (req, res) => {
       }
     } else if (targetRole) {
       // Query Firestore for users with this specific role
-      const usersRef = admin.firestore().collection('users');
+      const usersRef = getFirestore('default').collection('users');
       let snapshot;
       const roleQuery = targetRole.toLowerCase().trim();
 

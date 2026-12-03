@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { getFirestore } = require('firebase-admin/firestore');
 const fs = require('fs');
 const path = require('path');
 
@@ -110,7 +111,7 @@ module.exports = async (req, res) => {
     const monthKey = req.query.month || (req.body && req.body.month) || defaultMonthKey;
 
     // 1. Query payslips for monthKey from Firestore
-    const payslipsSnap = await admin.firestore()
+    const payslipsSnap = await getFirestore('default')
       .collection('payslips')
       .where('month', '==', monthKey)
       .get();
@@ -152,7 +153,7 @@ module.exports = async (req, res) => {
     const type = 'salary_due_reminder';
 
     // 2. Fetch admin & payroll assigned FCM tokens from Firestore users collection
-    const usersSnap = await admin.firestore().collection('users').get();
+    const usersSnap = await getFirestore('default').collection('users').get();
     const adminTokens = [];
 
     usersSnap.forEach(doc => {
@@ -167,7 +168,7 @@ module.exports = async (req, res) => {
     });
 
     // 3. Record in Firestore notifications collection
-    await admin.firestore().collection('notifications').add({
+    await getFirestore('default').collection('notifications').add({
       title,
       body,
       type,

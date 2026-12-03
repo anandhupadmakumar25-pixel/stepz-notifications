@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { getFirestore } = require('firebase-admin/firestore');
 const fs = require('fs');
 const path = require('path');
 
@@ -100,7 +101,7 @@ module.exports = async (req, res) => {
   try {
     // 1. Global Sync Action: Automatically sync all users in Firestore to default topics (all, admin, employee)
     if (action === 'sync_all' || action === 'subscribe_all') {
-      const usersSnapshot = await admin.firestore().collection('users').get();
+      const usersSnapshot = await getFirestore('default').collection('users').get();
       const adminTokens = [];
       const employeeTokens = [];
       const allTokens = [];
@@ -155,7 +156,7 @@ module.exports = async (req, res) => {
 
     // 2. Role-Based Subscription: Query Firestore users of a specific role and subscribe to a topic
     if (targetRole && topic) {
-      const usersRef = admin.firestore().collection('users');
+      const usersRef = getFirestore('default').collection('users');
       let snapshot;
       const roleQuery = targetRole.toLowerCase().trim();
 

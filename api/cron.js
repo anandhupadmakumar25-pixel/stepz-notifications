@@ -1,4 +1,5 @@
 const admin = require('firebase-admin');
+const { getFirestore } = require('firebase-admin/firestore');
 const fs = require('fs');
 const path = require('path');
 
@@ -159,7 +160,7 @@ module.exports = async (req, res) => {
     const dateKey = `${year}-${month}-${day}`;
 
     // 4. Retrieve all users from Firestore with role 'employee' who have an FCM token
-    const usersSnapshot = await admin.firestore().collection('users').get();
+    const usersSnapshot = await getFirestore('default').collection('users').get();
     const employees = [];
     usersSnapshot.forEach(doc => {
       const data = doc.data();
@@ -186,7 +187,7 @@ module.exports = async (req, res) => {
     }
 
     // 5. Query attendance collection for today's dateKey
-    const attendanceSnapshot = await admin.firestore()
+    const attendanceSnapshot = await getFirestore('default')
       .collection('attendance')
       .where('dateKey', '==', dateKey)
       .get();
@@ -211,7 +212,7 @@ module.exports = async (req, res) => {
     let cutoffTime = '09:30 AM';
     let checkoutTime = '05:30 PM';
     try {
-      const settingsDoc = await admin.firestore().collection('settings').doc('attendance_settings').get();
+      const settingsDoc = await getFirestore('default').collection('settings').doc('attendance_settings').get();
       if (settingsDoc.exists && settingsDoc.data()) {
         cutoffTime = settingsDoc.data().lateCutoffTime || '09:30 AM';
         checkoutTime = settingsDoc.data().checkoutReminderTime || '05:30 PM';
