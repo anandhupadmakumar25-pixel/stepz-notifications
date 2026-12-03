@@ -3,6 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Initialize Firebase Admin SDK
+let firebaseInitError = null;
 if (!admin.apps.length) {
   const serviceAccountPath = path.join(__dirname, '..', 'stepz-attendance-prod-firebase-adminsdk-fbsvc-42263c0b8a.json');
 
@@ -14,29 +15,37 @@ if (!admin.apps.length) {
       });
       console.log('Firebase Admin SDK initialized successfully using local service account file.');
     } catch (e) {
+      firebaseInitError = e.message;
       console.error('Failed to load local service account file:', e);
     }
   } else {
-    const projectId = process.env.FIREBASE_PROJECT_ID;
-    const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-    let privateKey = process.env.FIREBASE_PRIVATE_KEY;
+    const projectId = (process.env.FIREBASE_PROJECT_ID || '').trim();
+    const clientEmail = (process.env.FIREBASE_CLIENT_EMAIL || '').trim();
+    let privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').trim();
 
     if (!projectId || !clientEmail || !privateKey) {
-      console.error('Missing Firebase configuration environment variables and local service account file.');
+      firebaseInitError = 'Missing Firebase configuration environment variables (FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY).';
+      console.error(firebaseInitError);
     } else {
-      if (privateKey.startsWith('"') && privateKey.endsWith('"')) {
-        privateKey = privateKey.substring(1, privateKey.length - 1);
-      }
-      privateKey = privateKey.replace(/\\n/g, '\n');
+      try {
+        if ((privateKey.startsWith('"') && privateKey.endsWith('"')) ||
+            (privateKey.startsWith("'") && privateKey.endsWith("'"))) {
+          privateKey = privateKey.substring(1, privateKey.length - 1);
+        }
+        privateKey = privateKey.replace(/\\n/g, '\n');
 
-      admin.initializeApp({
-        credential: admin.credential.cert({
-          projectId,
-          clientEmail,
-          privateKey,
-        }),
-      });
-      console.log('Firebase Admin SDK initialized successfully using environment variables.');
+        admin.initializeApp({
+          credential: admin.credential.cert({
+            projectId,
+            clientEmail,
+            privateKey,
+          }),
+        });
+        console.log('Firebase Admin SDK initialized successfully using environment variables.');
+      } catch (e) {
+        firebaseInitError = e.message;
+        console.error('Failed to initialize Firebase Admin SDK from env vars:', e);
+      }
     }
   }
 }
@@ -109,6 +118,18 @@ module.exports = async (req, res) => {
 
   if (!isVercelCron && !hasValidAuthHeader && !isManualTrigger) {
     return res.status(401).json({ error: 'Unauthorized.' });
+  }
+
+  if (!admin.apps.length) {
+    return res.status(500).json({
+      error: 'Firebase Admin SDK not initialized.',
+      detail: firebaseInitError,
+      envCheck: {
+        hasProjectId: Boolean(process.env.FIREBASE_PROJECT_ID),
+        hasClientEmail: Boolean(process.env.FIREBASE_CLIENT_EMAIL),
+        hasPrivateKey: Boolean(process.env.FIREBASE_PRIVATE_KEY),
+      },
+    });
   }
 
   try {
