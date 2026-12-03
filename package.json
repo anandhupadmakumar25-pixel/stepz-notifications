@@ -1,0 +1,9 @@
+{
+  "name": "vercel-notification-service",
+  "version": "1.0.0",
+  "description": "Vercel Serverless Function to send Firebase Cloud Messages professionally",
+  "main": "api/send.js",
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}

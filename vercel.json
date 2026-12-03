@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "routes": [
+    {
+      "src": "/api/send",
+      "dest": "/api/send.js"
+    },
+    {
+      "src": "/api/subscribe",
+      "dest": "/api/subscribe.js"
+    },
+    {
+      "src": "/api/cron",
+      "dest": "/api/cron.js"
+    },
+    {
+      "src": "/api/salary-reminder",
+      "dest": "/api/salary-reminder.js"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "50 3 * * 1-6"
+    },
+    {
+      "path": "/api/cron",
+      "schedule": "30 11 * * 1-6"
+    },
+    {
+      "path": "/api/salary-reminder",
+      "schedule": "0 9 28-31 * *"
+    }
+  ]
+}
